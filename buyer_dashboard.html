@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard - FarmBridge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f7f1;
+            color: #263528;
+        }
+
+        header {
+            background: #237a3b;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 { font-size: 25px; }
+
+        header button {
+            background: white;
+            color: #237a3b;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome { margin-bottom: 25px; }
+        .welcome h2 { margin-bottom: 8px; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card, .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 9px rgba(0,0,0,0.06);
+        }
+
+        .stat-card h3 {
+            color: #237a3b;
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .section { margin-bottom: 25px; }
+        .section h2 { margin-bottom: 18px; }
+
+        .profile-details p {
+            margin: 12px 0;
+            color: #536153;
+        }
+
+        .profile-form {
+            display: none;
+            margin-top: 18px;
+        }
+
+        .profile-form label {
+            display: block;
+            margin: 13px 0 6px;
+            font-weight: bold;
+        }
+
+        .profile-form input {
+            width: 100%;
+            max-width: 420px;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .edit-btn, .save-btn, .cancel-btn,
+        .product button, .refresh {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .edit-btn, .save-btn, .product button, .refresh {
+            background: #237a3b;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #777;
+            color: white;
+            margin-left: 7px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .product {
+            border: 1px solid #e1e9df;
+            padding: 17px;
+            border-radius: 9px;
+        }
+
+        .product h3 {
+            color: #237a3b;
+            margin-bottom: 10px;
+        }
+
+        .product p {
+            margin: 7px 0;
+            color: #536153;
+        }
+
+        .product input {
+            padding: 9px;
+            width: 100px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .message {
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        .order {
+            border-bottom: 1px solid #eee;
+            padding: 13px 0;
+        }
+
+        .empty {
+            color: #777;
+            padding: 10px 0;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 FarmBridge - Buyer Dashboard</h1>
+    <button onclick="logout()">Logout</button>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h2>Welcome, <span id="buyerName">Buyer</span>!</h2>
+        <p>Explore fresh products directly from farmers.</p>
+    </div>
+
+    <!-- BUYER PROFILE -->
+    <section class="section">
+        <h2>👤 My Profile</h2>
+
+        <p id="profileMessage" class="message"></p>
+
+        <div class="profile-details" id="profileDetails">
+            <p><strong>Name:</strong> <span id="profileName">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+            <p><strong>Mobile:</strong> <span id="profileMobile">Loading...</span></p>
+            <p><strong>Role:</strong> <span id="profileRole">Buyer</span></p>
+        </div>
+
+        <button class="edit-btn" id="editProfileBtn"
+                onclick="showEditProfile()">Edit Profile</button>
+
+        <form class="profile-form" id="profileForm">
+            <label for="editName">Name</label>
+            <input type="text" id="editName" required>
+
+            <label for="editEmail">Email</label>
+            <input type="email" id="editEmail" required>
+
+            <label for="editMobile">Mobile Number</label>
+            <input type="tel" id="editMobile"
+                   pattern="[0-9]{10}" maxlength="10" required>
+
+            <br>
+            <button type="submit" class="save-btn">Save Profile</button>
+            <button type="button" class="cancel-btn"
+                    onclick="cancelEditProfile()">Cancel</button>
+        </form>
+    </section>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3 id="productCount">0</h3>
+            <p>Available Products</p>
+        </div>
+
+        <div class="stat-card">
+            <h3 id="orderCount">0</h3>
+            <p>My Orders</p>
+        </div>
+    </div>
+
+    <section class="section">
+        <h2>🌾 Available Products</h2>
+        <p id="productMessage" class="message"></p>
+        <div class="products" id="products">
+            <p class="empty">Loading products...</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>📦 My Orders</h2>
+        <p id="orderMessage" class="message"></p>
+        <div id="orders">
+            <p class="empty">Loading orders...</p>
+        </div>
+        <button class="refresh" onclick="loadOrders()">Refresh Orders</button>
+    </section>
+
+</main>
+
+<script>
+    async function api(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "include",
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Something went wrong");
+        }
+
+        return data;
+    }
+
+    async function loadProfile() {
+        try {
+            const data = await api("/api/profile");
+            const user = data.user || data;
+
+            document.getElementById("buyerName").textContent =
+                user.name || "Buyer";
+
+            document.getElementById("profileName").textContent =
+                user.name || "";
+
+            document.getElementById("profileEmail").textContent =
+                user.email || "";
+
+            document.getElementById("profileMobile").textContent =
+                user.mobile || "";
+
+            document.getElementById("profileRole").textContent =
+                user.role || "Buyer";
+
+            document.getElementById("editName").value =
+                user.name || "";
+
+            document.getElementById("editEmail").value =
+                user.email || "";
+
+            document.getElementById("editMobile").value =
+                user.mobile || "";
+
+        } catch (error) {
+            document.getElementById("profileMessage").textContent =
+                "Could not load profile: " + error.message;
+        }
+    }
+
+    function showEditProfile() {
+        document.getElementById("profileForm").style.display = "block";
+        document.getElementById("editProfileBtn").style.display = "none";
+        document.getElementById("profileMessage").textContent = "";
+    }
+
+    function cancelEditProfile() {
+        document.getElementById("profileForm").style.display = "none";
+        document.getElementById("editProfileBtn").style.display = "inline-block";
+        loadProfile();
+    }
+
+    document.getElementById("profileForm").addEventListener("submit",
+        async function(event) {
+            event.preventDefault();
+
+            const profile = {
+                name: document.getElementById("editName").value.trim(),
+                email: document.getElementById("editEmail").value.trim(),
+                mobile: document.getElementById("editMobile").value.trim()
+            };
+
+            try {
+                const result = await api("/api/profile", {
+                    method: "PUT",
+                    body: JSON.stringify(profile)
+                });
+
+                document.getElementById("profileMessage").textContent =
+                    result.message || "Profile updated successfully!";
+
+                document.getElementById("profileMessage").style.color =
+                    "green";
+
+                document.getElementById("profileForm").style.display = "none";
+                document.getElementById("editProfileBtn").style.display =
+                    "inline-block";
+
+                await loadProfile();
+
+            } catch (error) {
+                document.getElementById("profileMessage").textContent =
+                    error.message;
+                document.getElementById("profileMessage").style.color = "red";
+            }
+        }
+    );
+
+    async function loadProducts() {
+        const container = document.getElementById("products");
+
+        try {
+            const data = await api("/api/products");
+            const products = Array.isArray(data) ? data :
+                (data.products || []);
+
+            document.getElementById("productCount").textContent =
+                products.length;
+
+            if (products.length === 0) {
+                container.innerHTML =
+                    '<p class="empty">No products available yet.</p>';
+                return;
+            }
+
+            container.innerHTML = products.map(product => {
+                const id = Number(product.product_id || product.id);
+                const name = escapeHTML(product.product_name || product.name || "Product");
+                const farmer = escapeHTML(product.farmer_name || "Farmer");
+                const quantity = Number(product.quantity || 0);
+                const price = Number(product.price || 0);
+                const description = escapeHTML(product.description || "");
+
+                return `
+                    <div class="product">
+                        <h3>${name}</h3>
+                        <p><strong>Farmer:</strong> ${farmer}</p>
+                        <p><strong>Available:</strong> ${quantity}</p>
+                        <p><strong>Price:</strong> ₹${price}</p>
+                        <p>${description}</p>
+                        <label>Order quantity:</label><br>
+                        <input type="number" id="qty-${id}"
+                               min="1" max="${quantity}" value="1">
+                        <br>
+                        <button onclick="placeOrder(${id}, ${quantity})"
+                                ${quantity <= 0 ? "disabled" : ""}>
+                            ${quantity <= 0 ? "Out of Stock" : "Place Order"}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+        } catch (error) {
+            container.innerHTML =
+                '<p class="empty">Could not load products: ' +
+                escapeHTML(error.message) + '</p>';
+        }
+    }
+
+    async function placeOrder(productId, availableQuantity) {
+        const input = document.getElementById("qty-" + productId);
+        const quantity = Number(input.value);
+
+        if (!Number.isInteger(quantity) || quantity < 1 ||
+            quantity > availableQuantity) {
+            alert("Please enter a valid quantity.");
+            return;
+        }
+
+        try {
+            const result = await api("/api/orders", {
+                method: "POST",
+                body: JSON.stringify({
+                    product_id: productId,
+                    quantity: quantity
+                })
+            });
+
+            alert(result.message || "Order placed successfully!");
+            await loadProducts();
+            await loadOrders();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function loadOrders() {
+        const container = document.getElementById("orders");
+
+        try {
+            const data = await api("/api/orders");
+            const orders = Array.isArray(data) ? data :
+                (data.orders || []);
+
+            document.getElementById("orderCount").textContent =
+                orders.length;
+
+            if (orders.length === 0) {
+                container.innerHTML =
+                    '<p class="empty">You have not placed any orders yet.</p>';
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="order">
+                    <strong>${escapeHTML(order.product_name || "Product")}</strong>
+                    <p>Quantity: ${escapeHTML(String(order.quantity || 0))}</p>
+                    <p>Status: ${escapeHTML(order.status || "Pending")}</p>
+                </div>
+            `).join("");
+
+        } catch (error) {
+            container.innerHTML =
+                '<p class="empty">Could not load orders: ' +
+                escapeHTML(error.message) + '</p>';
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    async function logout() {
+        try {
+            await api("/logout", { method: "POST" });
+            window.location.href = "/";
+        } catch (error) {
+            alert("Logout failed: " + error.message);
+        }
+    }
+
+    loadProfile();
+    loadProducts();
+    loadOrders();
+</script>
+
+</body>
+</html>

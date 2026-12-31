@@ -1,0 +1,1464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard | Farmer to Market</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body { background: #f3f7f1; }
+
+        header {
+            background: #176b38;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .container { padding: 25px; }
+        .welcome { margin-bottom: 25px; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        .card h3 {
+            color: #176b38;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 25px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .section {
+            background: white;
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 10px #e5e5e5;
+        }
+
+        .section h2 {
+            color: #176b38;
+            margin-bottom: 15px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #ddd;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            color: #176b38;
+            margin-bottom: 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-message {
+            text-align: center;
+            color: #777;
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #176b38;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        button:hover { background: #10542b; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .delete-btn { background: #c62828; }
+        .delete-btn:hover { background: #991b1b; }
+        .cancel-btn { background: #666; }
+        .refresh-btn { background: #2366a8; }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th { background: #e2f1e5; }
+
+        .status-select {
+            min-width: 120px;
+            margin: 0 5px 5px 0;
+        }
+
+        .status { font-weight: bold; }
+        #editSection { display: none; }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .profile-details p {
+            background: #f3f7f1;
+            padding: 14px;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-details strong { color: #176b38; }
+        #profileEditForm { display: none; }
+
+        .profile-message, .market-message {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .filter-grid input,
+        .filter-grid select {
+            margin: 0;
+        }
+
+        .market-info {
+            background: #f3f7f1;
+            padding: 14px;
+            border-radius: 7px;
+            margin-top: 15px;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        .market-status {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .market-table-wrap {
+            overflow-x: auto;
+        }
+
+        .live-table {
+            min-width: 1100px;
+        }
+
+        .live-table th {
+            background: #d9eddf;
+        }
+
+        .price-value {
+            font-weight: bold;
+            color: #176b38;
+        }
+
+        @media(max-width: 600px) {
+            .container { padding: 12px; }
+            .section { padding: 15px; }
+            .chart-container { height: 250px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌱 Farmer Dashboard</h2>
+    <span>Farmer to Market Platform</span>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Welcome, <span id="farmerName">Farmer</span>!</h2>
+        <p>Manage your crops, market prices and orders.</p>
+    </div>
+
+    <!-- MY PROFILE -->
+    <div class="section">
+        <h2>👤 My Profile</h2>
+
+        <div class="profile-details">
+            <p><strong>Name:</strong> <span id="profileName">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+            <p><strong>Mobile:</strong> <span id="profileMobile">Loading...</span></p>
+            <p><strong>Role:</strong> <span id="profileRole">Loading...</span></p>
+        </div>
+
+        <br>
+        <button type="button" onclick="showProfileEdit()">Edit Profile</button>
+
+        <form id="profileEditForm">
+            <h3>Edit Your Details</h3>
+
+            <input type="text" id="profileEditName"
+                placeholder="Full Name" maxlength="100" required>
+
+            <input type="email" id="profileEditEmail"
+                placeholder="Email Address" maxlength="100" required>
+
+            <input type="tel" id="profileEditMobile"
+                placeholder="Mobile Number" maxlength="15">
+
+            <button type="submit">Save Profile</button>
+            <button type="button" class="cancel-btn"
+                onclick="cancelProfileEdit()">Cancel</button>
+        </form>
+
+        <p class="profile-message" id="profileMessage"></p>
+    </div>
+
+    <!-- DASHBOARD STATISTICS -->
+    <div class="cards">
+        <div class="card">
+            <h3>🌾 Total Crops</h3>
+            <p id="totalCrops">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h3>📦 Total Orders</h3>
+            <p id="totalOrders">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h3>🌱 Available Stock</h3>
+            <p id="totalStock">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h3>💰 Estimated Crop Value</h3>
+            <p id="cropValue">Loading...</p>
+        </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="section">
+        <h2>📊 Farmer Analytics</h2>
+        <p>Visual overview of your crops and received orders.</p>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>🌾 Crop Quantity Overview</h3>
+                <div class="chart-container">
+                    <canvas id="cropChart"></canvas>
+                </div>
+                <p class="chart-message" id="cropChartMessage"></p>
+            </div>
+
+            <div class="chart-card">
+                <h3>📦 Order Status Overview</h3>
+                <div class="chart-container">
+                    <canvas id="orderChart"></canvas>
+                </div>
+                <p class="chart-message" id="orderChartMessage"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CROP SUMMARY -->
+    <div class="section">
+        <h2>📋 Crop Summary</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Crop Name</th>
+                    <th>Available Quantity</th>
+                    <th>Price per KG</th>
+                    <th>Estimated Value</th>
+                </tr>
+            </thead>
+            <tbody id="summaryTable">
+                <tr><td colspan="4">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ADD CROP -->
+    <div class="section">
+        <h2>🌱 Add New Crop</h2>
+
+        <form id="cropForm">
+            <input type="text" id="cropName"
+                placeholder="Crop Name" required>
+
+            <input type="number" id="quantity"
+                placeholder="Quantity in KG"
+                min="0.01" step="0.01" required>
+
+            <input type="number" id="price"
+                placeholder="Price per KG (₹)"
+                min="0.01" step="0.01" required>
+
+            <textarea id="description"
+                placeholder="Crop Description"></textarea>
+
+            <button type="submit">Add Crop</button>
+        </form>
+    </div>
+
+    <!-- EDIT CROP -->
+    <div class="section" id="editSection">
+        <h2>✏️ Edit Crop</h2>
+
+        <form id="editForm">
+            <input type="hidden" id="editProductId">
+
+            <input type="text" id="editCropName"
+                placeholder="Crop Name" required>
+
+            <input type="number" id="editQuantity"
+                placeholder="Quantity in KG"
+                min="0.01" step="0.01" required>
+
+            <input type="number" id="editPrice"
+                placeholder="Price per KG (₹)"
+                min="0.01" step="0.01" required>
+
+            <textarea id="editDescription"
+                placeholder="Crop Description"></textarea>
+
+            <button type="submit">Save Changes</button>
+            <button type="button" class="cancel-btn"
+                onclick="cancelEdit()">Cancel</button>
+        </form>
+    </div>
+
+    <!-- AVAILABLE CROPS -->
+    <div class="section">
+        <h2>📋 My Available Crops</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Crop</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="productTable">
+                <tr><td colspan="5">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- AUTOMATIC GOVERNMENT MANDI PRICES -->
+    <div class="section">
+        <h2>🇮🇳 Automatic Government Mandi Prices</h2>
+
+        <p>
+            View reported agricultural market prices from Agmarknet
+            government data through the connected market-price service.
+        </p>
+
+        <div class="filter-grid">
+            <select id="liveState">
+                <option value="Karnataka">Karnataka</option>
+                <option value="All">All India</option>
+            </select>
+
+            <input type="text" id="liveDistrict"
+                placeholder="District (optional)">
+
+            <input type="text" id="liveMarket"
+                placeholder="Market / APMC (optional)">
+
+            <input type="text" id="liveCommodity"
+                placeholder="Crop name (optional)">
+        </div>
+
+        <button type="button" class="refresh-btn"
+            id="refreshLivePricesButton"
+            onclick="loadLiveMarketPrices()">
+            🔄 Refresh Government Prices
+        </button>
+
+        <p class="market-status" id="liveMarketStatus">
+            Loading government market prices...
+        </p>
+
+        <p id="liveMarketUpdated"
+            style="color:#666;margin-top:8px;font-size:13px;"></p>
+
+        <div class="market-table-wrap">
+            <table class="live-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>State</th>
+                        <th>District</th>
+                        <th>Market</th>
+                        <th>Crop</th>
+                        <th>Variety / Grade</th>
+                        <th>Minimum ₹/KG</th>
+                        <th>Maximum ₹/KG</th>
+                        <th>Modal ₹/KG</th>
+                    </tr>
+                </thead>
+                <tbody id="liveMarketPriceTable">
+                    <tr>
+                        <td colspan="9">Loading government prices...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="market-info">
+            <strong>Important information:</strong><br>
+            • Prices are converted from rupees per quintal to rupees per KG.<br>
+            • Modal price means the price at which the most trading occurred.<br>
+            • Market reports are daily data, not minute-by-minute live prices.<br>
+            • Some markets and crops may not report prices every day.<br>
+            • Source: Agmarknet data published through data.gov.in.
+        </div>
+    </div>
+
+    <!-- MANUAL MARKET PRICES -->
+    <div class="section">
+        <h2>💰 Manual / Local Market Prices</h2>
+        <p>
+            Add a local market price yourself. These rates are separate
+            from the automatic government mandi prices above.
+        </p>
+
+        <form id="marketPriceForm">
+            <input type="text" id="marketCropName"
+                placeholder="Crop Name (e.g. Tomato)"
+                maxlength="100" required>
+
+            <input type="text" id="marketName"
+                placeholder="Market Name (e.g. Local Market)"
+                maxlength="150"
+                value="Local Market" required>
+
+            <input type="number" id="marketPrice"
+                placeholder="Price per KG (₹)"
+                min="0.01" step="0.01" required>
+
+            <button type="submit" id="saveMarketPriceButton">
+                Save Manual Market Price
+            </button>
+        </form>
+
+        <p class="market-message" id="marketPriceMessage"></p>
+
+        <h3 style="margin-top:20px;">Saved Local Rates</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Crop Name</th>
+                    <th>Market Name</th>
+                    <th>Price per KG</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody id="marketPriceTable">
+                <tr>
+                    <td colspan="4">Loading local market prices...</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top:12px;color:#777;font-size:13px;">
+            These are manually entered local rates, not automatic government prices.
+        </p>
+    </div>
+
+    <!-- RECEIVED ORDERS -->
+    <div class="section">
+        <h2>📦 Received Orders</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Current Status</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+            <tbody id="orderTable">
+                <tr><td colspan="5">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+let cropChartInstance = null;
+let orderChartInstance = null;
+
+let currentProducts = [];
+let currentOrders = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function numberValue(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
+}
+
+function firstValue(item, keys, fallback = "-") {
+    for (const key of keys) {
+        if (item && item[key] !== undefined &&
+            item[key] !== null && item[key] !== "") {
+            return item[key];
+        }
+    }
+    return fallback;
+}
+
+function formatRupees(value) {
+    if (value === null || value === undefined || value === "") {
+        return "-";
+    }
+
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "-";
+
+    return "₹" + number.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+
+// LOAD FARMER PROFILE
+async function loadProfile() {
+    const message = document.getElementById("profileMessage");
+
+    try {
+        const response = await fetch("/api/profile", {
+            credentials: "include",
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load profile.");
+        }
+
+        document.getElementById("profileName").textContent = data.name || "-";
+        document.getElementById("profileEmail").textContent = data.email || "-";
+        document.getElementById("profileMobile").textContent = data.mobile || "-";
+        document.getElementById("profileRole").textContent = data.role || "Farmer";
+
+        document.getElementById("profileEditName").value = data.name || "";
+        document.getElementById("profileEditEmail").value = data.email || "";
+        document.getElementById("profileEditMobile").value = data.mobile || "";
+
+        document.getElementById("farmerName").textContent = data.name || "Farmer";
+        message.textContent = "";
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+        message.textContent = error.message;
+        message.style.color = "#c62828";
+    }
+}
+
+
+// SHOW PROFILE EDIT FORM
+function showProfileEdit() {
+    document.getElementById("profileEditForm").style.display = "block";
+    document.getElementById("profileEditForm").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+
+// CANCEL PROFILE EDIT
+function cancelProfileEdit() {
+    document.getElementById("profileEditForm").style.display = "none";
+    loadProfile();
+}
+
+
+// SAVE PROFILE
+document.getElementById("profileEditForm").addEventListener(
+    "submit",
+    async function(e) {
+        e.preventDefault();
+
+        const message = document.getElementById("profileMessage");
+
+        const updatedProfile = {
+            name: document.getElementById("profileEditName").value.trim(),
+            email: document.getElementById("profileEditEmail").value.trim(),
+            mobile: document.getElementById("profileEditMobile").value.trim()
+        };
+
+        try {
+            const response = await fetch("/api/profile", {
+                method: "PUT",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedProfile)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to update profile.");
+            }
+
+            document.getElementById("profileEditForm").style.display = "none";
+            await loadProfile();
+
+            message.textContent = "Profile updated successfully!";
+            message.style.color = "#176b38";
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.style.color = "#c62828";
+        }
+    }
+);
+
+
+// LOAD FARMER NAME
+async function loadFarmerName() {
+    try {
+        const response = await fetch("/api/me", {
+            credentials: "include"
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            document.getElementById("farmerName").textContent =
+                data.name || "Farmer";
+        }
+    } catch (error) {
+        console.error("Farmer name error:", error);
+    }
+}
+
+
+// LOAD DASHBOARD
+async function loadDashboard() {
+    try {
+        const statsResponse = await fetch("/api/farmer/dashboard", {
+            credentials: "include",
+            cache: "no-store"
+        });
+
+        const stats = await statsResponse.json();
+
+        if (!statsResponse.ok) {
+            throw new Error(stats.message || "Unable to load statistics.");
+        }
+
+        const results = await Promise.all([
+            loadProducts(),
+            loadOrders()
+        ]);
+
+        currentProducts = results[0];
+        currentOrders = results[1];
+
+        document.getElementById("totalCrops").textContent =
+            stats.total_products ?? currentProducts.length;
+
+        document.getElementById("totalOrders").textContent =
+            stats.total_orders ?? currentOrders.length;
+
+        const totalStock = currentProducts.reduce(
+            (sum, product) => sum + numberValue(product.quantity), 0
+        );
+
+        const estimatedValue = currentProducts.reduce(
+            (sum, product) =>
+                sum + numberValue(product.quantity) * numberValue(product.price),
+            0
+        );
+
+        document.getElementById("totalStock").textContent =
+            totalStock.toLocaleString("en-IN") + " KG";
+
+        document.getElementById("cropValue").textContent =
+            "₹" + estimatedValue.toLocaleString("en-IN", {
+                maximumFractionDigits: 2
+            });
+
+        renderCropSummary(currentProducts);
+        renderCropChart(currentProducts);
+        renderOrderChart(currentOrders);
+
+    } catch (error) {
+        console.error("Dashboard error:", error);
+
+        document.getElementById("totalCrops").textContent = "Error";
+        document.getElementById("totalOrders").textContent = "Error";
+        document.getElementById("totalStock").textContent = "Error";
+        document.getElementById("cropValue").textContent = "Error";
+
+        document.getElementById("summaryTable").innerHTML =
+            "<tr><td colspan='4'>Unable to load crop summary</td></tr>";
+    }
+}
+
+
+// LOAD PRODUCTS
+async function loadProducts() {
+    const table = document.getElementById("productTable");
+
+    try {
+        const response = await fetch("/api/my-products", {
+            credentials: "include"
+        });
+
+        const products = await response.json();
+
+        if (!response.ok || !Array.isArray(products)) {
+            throw new Error("Unable to load products");
+        }
+
+        if (products.length === 0) {
+            table.innerHTML =
+                "<tr><td colspan='5'>No crops added yet</td></tr>";
+            return [];
+        }
+
+        table.innerHTML = products.map(p => {
+            const id = Number(p.product_id || p.id);
+
+            return `
+                <tr>
+                    <td>${escapeHTML(p.product_name)}</td>
+                    <td>${escapeHTML(p.quantity)} KG</td>
+                    <td>₹${escapeHTML(p.price)}</td>
+                    <td>${escapeHTML(p.description || "-")}</td>
+                    <td>
+                        <button onclick="editCrop(${id})">Edit</button>
+                        <button class="delete-btn"
+                            onclick="deleteCrop(${id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        return products;
+
+    } catch (error) {
+        table.innerHTML =
+            "<tr><td colspan='5'>Unable to load products</td></tr>";
+        console.error(error);
+        throw error;
+    }
+}
+
+
+// LOAD ORDERS
+async function loadOrders() {
+    const table = document.getElementById("orderTable");
+
+    try {
+        const response = await fetch("/api/orders", {
+            credentials: "include"
+        });
+
+        const orders = await response.json();
+
+        if (!response.ok || !Array.isArray(orders)) {
+            throw new Error("Unable to load orders");
+        }
+
+        if (orders.length === 0) {
+            table.innerHTML =
+                "<tr><td colspan='5'>No orders received yet</td></tr>";
+            return [];
+        }
+
+        table.innerHTML = orders.map(o => {
+            const status = o.status || "Pending";
+            const orderId = Number(o.order_id);
+
+            return `
+                <tr>
+                    <td>${escapeHTML(o.order_id)}</td>
+                    <td>${escapeHTML(o.product_name)}</td>
+                    <td>${escapeHTML(o.quantity)}</td>
+                    <td class="status">${escapeHTML(status)}</td>
+                    <td>
+                        <select class="status-select" id="status-${orderId}">
+                            <option value="Pending" ${status === "Pending" ? "selected" : ""}>Pending</option>
+                            <option value="Accepted" ${status === "Accepted" ? "selected" : ""}>Accepted</option>
+                            <option value="Rejected" ${status === "Rejected" ? "selected" : ""}>Rejected</option>
+                            <option value="Completed" ${status === "Completed" ? "selected" : ""}>Completed</option>
+                        </select>
+
+                        <button onclick="updateOrderStatus(${orderId})">Update</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        return orders;
+
+    } catch (error) {
+        table.innerHTML =
+            "<tr><td colspan='5'>Unable to load orders</td></tr>";
+        console.error(error);
+        throw error;
+    }
+}
+
+
+// CROP SUMMARY
+function renderCropSummary(products) {
+    const table = document.getElementById("summaryTable");
+
+    if (!products.length) {
+        table.innerHTML =
+            "<tr><td colspan='4'>No crops available</td></tr>";
+        return;
+    }
+
+    table.innerHTML = products.map(product => {
+        const quantity = numberValue(product.quantity);
+        const price = numberValue(product.price);
+        const value = quantity * price;
+
+        return `
+            <tr>
+                <td>${escapeHTML(product.product_name)}</td>
+                <td>${quantity.toLocaleString("en-IN")} KG</td>
+                <td>₹${price.toLocaleString("en-IN")}</td>
+                <td>₹${value.toLocaleString("en-IN", {
+                    maximumFractionDigits: 2
+                })}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+
+// CROP QUANTITY GRAPH
+function renderCropChart(products) {
+    const message = document.getElementById("cropChartMessage");
+
+    if (cropChartInstance) {
+        cropChartInstance.destroy();
+        cropChartInstance = null;
+    }
+
+    if (typeof Chart === "undefined") {
+        message.textContent = "Chart library could not be loaded.";
+        return;
+    }
+
+    if (!products.length) {
+        message.textContent = "Add crops to see your crop graph.";
+        return;
+    }
+
+    message.textContent = "";
+
+    cropChartInstance = new Chart(
+        document.getElementById("cropChart"),
+        {
+            type: "bar",
+            data: {
+                labels: products.map(p => p.product_name || "Unnamed Crop"),
+                datasets: [{
+                    label: "Available Quantity (KG)",
+                    data: products.map(p => numberValue(p.quantity)),
+                    backgroundColor: "#2e8b57",
+                    borderColor: "#176b38",
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Quantity (KG)"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+
+// ORDER STATUS GRAPH
+function renderOrderChart(orders) {
+    const message = document.getElementById("orderChartMessage");
+
+    if (orderChartInstance) {
+        orderChartInstance.destroy();
+        orderChartInstance = null;
+    }
+
+    if (typeof Chart === "undefined") {
+        message.textContent = "Chart library could not be loaded.";
+        return;
+    }
+
+    if (!orders.length) {
+        message.textContent = "No orders received yet.";
+        return;
+    }
+
+    message.textContent = "";
+
+    const statuses = ["Pending", "Accepted", "Rejected", "Completed"];
+
+    const counts = statuses.map(status =>
+        orders.filter(order =>
+            String(order.status || "Pending").toLowerCase() ===
+            status.toLowerCase()
+        ).length
+    );
+
+    orderChartInstance = new Chart(
+        document.getElementById("orderChart"),
+        {
+            type: "doughnut",
+            data: {
+                labels: statuses,
+                datasets: [{
+                    data: counts,
+                    backgroundColor: [
+                        "#f0ad4e",
+                        "#3498db",
+                        "#e74c3c",
+                        "#2e8b57"
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: "bottom" }
+                }
+            }
+        }
+    );
+}
+
+
+// AUTOMATIC GOVERNMENT MARKET PRICES
+async function loadLiveMarketPrices() {
+    const table = document.getElementById("liveMarketPriceTable");
+    const status = document.getElementById("liveMarketStatus");
+    const updated = document.getElementById("liveMarketUpdated");
+    const button = document.getElementById("refreshLivePricesButton");
+
+    const state = document.getElementById("liveState").value;
+    const district = document.getElementById("liveDistrict").value.trim();
+    const market = document.getElementById("liveMarket").value.trim();
+    const commodity = document.getElementById("liveCommodity").value.trim();
+
+    const params = new URLSearchParams();
+    params.set("state", state);
+    params.set("limit", "100");
+
+    if (district) params.set("district", district);
+    if (market) params.set("market", market);
+    if (commodity) params.set("commodity", commodity);
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+    status.textContent = "Fetching government market prices...";
+    status.style.color = "#444";
+    updated.textContent = "";
+    table.innerHTML =
+        "<tr><td colspan='9'>Loading market prices...</td></tr>";
+
+    try {
+        const response = await fetch(
+            "/api/live-market-prices?" + params.toString(),
+            {
+                credentials: "include",
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+            throw new Error(
+                data.message || data.error || "Unable to fetch government prices."
+            );
+        }
+
+        const prices = Array.isArray(data.prices) ? data.prices : [];
+
+        if (prices.length === 0) {
+            table.innerHTML =
+                "<tr><td colspan='9'>No reported prices found for these filters. Try another district, market or crop.</td></tr>";
+
+            status.textContent = "No matching market reports were found.";
+            status.style.color = "#a15c00";
+        } else {
+            table.innerHTML = prices.map(item => {
+                const date = firstValue(
+                    item,
+                    ["arrival_date", "date", "reported_date"],
+                    "-"
+                );
+
+                const stateName = firstValue(item, ["state", "state_name"]);
+                const districtName = firstValue(item, ["district", "district_name"]);
+                const marketName = firstValue(
+                    item,
+                    ["market_name", "market", "apmc"]
+                );
+
+                const cropName = firstValue(
+                    item,
+                    ["crop_name", "commodity", "commodity_name"]
+                );
+
+                const variety = firstValue(
+                    item,
+                    ["variety", "grade"],
+                    "-"
+                );
+
+                const minimum = firstValue(
+                    item,
+                    ["min_price_per_kg", "min_price", "minimum_price"],
+                    null
+                );
+
+                const maximum = firstValue(
+                    item,
+                    ["max_price_per_kg", "max_price", "maximum_price"],
+                    null
+                );
+
+                const modal = firstValue(
+                    item,
+                    ["modal_price_per_kg", "modal_price", "modal"],
+                    null
+                );
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(date)}</td>
+                        <td>${escapeHTML(stateName)}</td>
+                        <td>${escapeHTML(districtName)}</td>
+                        <td>${escapeHTML(marketName)}</td>
+                        <td>${escapeHTML(cropName)}</td>
+                        <td>${escapeHTML(variety)}</td>
+                        <td class="price-value">${formatRupees(minimum)}</td>
+                        <td class="price-value">${formatRupees(maximum)}</td>
+                        <td class="price-value">${formatRupees(modal)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            status.textContent =
+                "Successfully loaded " + prices.length +
+                " government market record(s).";
+            status.style.color = "#176b38";
+        }
+
+        updated.textContent =
+            "Fetched on: " + new Date().toLocaleString("en-IN");
+
+        if (data.note) {
+            updated.textContent += " | " + data.note;
+        }
+
+    } catch (error) {
+        console.error("Live market prices error:", error);
+
+        table.innerHTML =
+            "<tr><td colspan='9'>Unable to load government market prices. Please try refreshing.</td></tr>";
+
+        status.textContent = error.message;
+        status.style.color = "#c62828";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "🔄 Refresh Government Prices";
+    }
+}
+
+
+// LOAD MANUAL MARKET PRICES
+async function loadMarketPrices() {
+    const table = document.getElementById("marketPriceTable");
+    const message = document.getElementById("marketPriceMessage");
+
+    try {
+        const response = await fetch("/api/market-prices", {
+            credentials: "include",
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load local market prices.");
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+            table.innerHTML =
+                "<tr><td colspan='4'>No local market prices available.</td></tr>";
+            return;
+        }
+
+        table.innerHTML = data.map(item => {
+            const updated = item.updated_at
+                ? new Date(item.updated_at).toLocaleString("en-IN")
+                : "-";
+
+            return `
+                <tr>
+                    <td>${escapeHTML(item.crop_name)}</td>
+                    <td>${escapeHTML(item.market_name)}</td>
+                    <td>₹${numberValue(item.price_per_kg).toFixed(2)} / KG</td>
+                    <td>${escapeHTML(updated)}</td>
+                </tr>
+            `;
+        }).join("");
+
+        message.textContent = "";
+
+    } catch (error) {
+        console.error("Manual market price loading error:", error);
+        table.innerHTML =
+            "<tr><td colspan='4'>Unable to load local market prices.</td></tr>";
+        message.textContent = error.message;
+        message.style.color = "#c62828";
+    }
+}
+
+
+// SAVE OR UPDATE MANUAL MARKET PRICE
+document.getElementById("marketPriceForm").addEventListener(
+    "submit",
+    async function(e) {
+        e.preventDefault();
+
+        const message = document.getElementById("marketPriceMessage");
+        const button = document.getElementById("saveMarketPriceButton");
+
+        const marketPrice = {
+            crop_name: document.getElementById("marketCropName").value.trim(),
+            market_name: document.getElementById("marketName").value.trim(),
+            price_per_kg: document.getElementById("marketPrice").value
+        };
+
+        if (!marketPrice.crop_name || !marketPrice.market_name ||
+            numberValue(marketPrice.price_per_kg) <= 0) {
+            message.textContent = "Please enter valid market price details.";
+            message.style.color = "#c62828";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+
+        try {
+            const response = await fetch("/api/market-prices", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(marketPrice)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to save market price.");
+            }
+
+            message.textContent =
+                data.message || "Manual market price saved successfully!";
+            message.style.color = "#176b38";
+
+            document.getElementById("marketPriceForm").reset();
+            document.getElementById("marketName").value = "Local Market";
+
+            await loadMarketPrices();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.style.color = "#c62828";
+        } finally {
+            button.disabled = false;
+            button.textContent = "Save Manual Market Price";
+        }
+    }
+);
+
+
+// EDIT CROP
+async function editCrop(productId) {
+    try {
+        const response = await fetch("/api/my-products", {
+            credentials: "include"
+        });
+
+        const products = await response.json();
+
+        if (!response.ok || !Array.isArray(products)) {
+            alert("Unable to find crop.");
+            return;
+        }
+
+        const product = products.find(p =>
+            Number(p.product_id || p.id) === Number(productId)
+        );
+
+        if (!product) {
+            alert("Crop not found.");
+            return;
+        }
+
+        document.getElementById("editProductId").value = productId;
+        document.getElementById("editCropName").value = product.product_name || "";
+        document.getElementById("editQuantity").value = product.quantity || "";
+        document.getElementById("editPrice").value = product.price || "";
+        document.getElementById("editDescription").value = product.description || "";
+
+        document.getElementById("editSection").style.display = "block";
+        document.getElementById("editSection").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        alert("Unable to open crop for editing.");
+    }
+}
+
+
+// SAVE EDITED CROP
+document.getElementById("editForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const productId = document.getElementById("editProductId").value;
+
+    const updatedCrop = {
+        product_name: document.getElementById("editCropName").value,
+        quantity: document.getElementById("editQuantity").value,
+        price: document.getElementById("editPrice").value,
+        description: document.getElementById("editDescription").value
+    };
+
+    try {
+        const response = await fetch(`/api/products/${productId}`, {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedCrop)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Unable to update crop.");
+            return;
+        }
+
+        alert(data.message || "Crop updated successfully!");
+        cancelEdit();
+        await loadDashboard();
+
+    } catch (error) {
+        alert("Something went wrong while editing the crop.");
+    }
+});
+
+
+// CANCEL CROP EDIT
+function cancelEdit() {
+    document.getElementById("editForm").reset();
+    document.getElementById("editSection").style.display = "none";
+}
+
+
+// DELETE CROP
+async function deleteCrop(productId) {
+    if (!confirm("Are you sure you want to delete this crop?")) return;
+
+    try {
+        const response = await fetch(`/api/products/${productId}`, {
+            method: "DELETE",
+            credentials: "include"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Unable to delete crop.");
+            return;
+        }
+
+        alert(data.message || "Crop deleted successfully!");
+        cancelEdit();
+        await loadDashboard();
+
+    } catch (error) {
+        alert("Something went wrong while deleting the crop.");
+    }
+}
+
+
+// UPDATE ORDER STATUS
+async function updateOrderStatus(orderId) {
+    const select = document.getElementById("status-" + orderId);
+    const status = select.value;
+
+    try {
+        const response = await fetch(`/api/orders/${orderId}/status`, {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Unable to update order status.");
+            return;
+        }
+
+        alert(data.message || "Order status updated successfully!");
+        await loadDashboard();
+
+    } catch (error) {
+        alert("Something went wrong while updating the order.");
+    }
+}
+
+
+// ADD NEW CROP
+document.getElementById("cropForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    try {
+        const response = await fetch("/api/products", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                product_name: document.getElementById("cropName").value,
+                quantity: document.getElementById("quantity").value,
+                price: document.getElementById("price").value,
+                description: document.getElementById("description").value
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Unable to add crop.");
+            return;
+        }
+
+        alert(data.message || "Crop added successfully!");
+        this.reset();
+        await loadDashboard();
+
+    } catch (error) {
+        alert("Unable to add crop. Please try again.");
+    }
+});
+
+
+// START DASHBOARD
+loadProfile();
+loadFarmerName();
+loadDashboard();
+loadMarketPrices();
+loadLiveMarketPrices();
+
+</script>
+
+</body>
+</html>
