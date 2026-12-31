@@ -1,0 +1,11 @@
+
+{
+    "name": "Farmer to Market Platform",
+    "short_name": "Farmer Market",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#f5fff5",
+    "theme_color": "#16843b",
+    "description": "Connecting farmers directly with buyers.",
+    "icons": []
+}
